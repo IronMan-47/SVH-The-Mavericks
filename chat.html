@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat Assistant · HealthBridge AI</title>
+<meta name="description" content="HealthBridge AI Chat Assistant — ask health questions and get verified guidance instantly.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-loading">
+
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+      <div class="brand-text">
+        <h1>HealthBridge AI</h1>
+        <span>Your AI Health Companion</span>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a href="chat.html" class="nav-link active" aria-current="page"><i class="fa-solid fa-comment-medical"></i> Chat Assistant</a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Symptom Checker" aria-disabled="true"><i class="fa-solid fa-stethoscope"></i> Symptom Checker <span class="soon-badge">Soon</span></a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Disease Awareness" aria-disabled="true"><i class="fa-solid fa-book-medical"></i> Disease Awareness <span class="soon-badge">Soon</span></a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Vaccination" aria-disabled="true"><i class="fa-solid fa-syringe"></i> Vaccination <span class="soon-badge">Soon</span></a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Health Alerts" aria-disabled="true"><i class="fa-solid fa-bell"></i> Health Alerts <span class="soon-badge">Soon</span></a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Nearby Centers" aria-disabled="true"><i class="fa-solid fa-location-dot"></i> Nearby Centers <span class="soon-badge">Soon</span></a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Daily Health Tips" aria-disabled="true"><i class="fa-solid fa-lightbulb"></i> Daily Health Tips <span class="soon-badge">Soon</span></a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Emergency Help" aria-disabled="true"><i class="fa-solid fa-phone-volume"></i> Emergency Help <span class="soon-badge">Soon</span></a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Profile" aria-disabled="true"><i class="fa-solid fa-user"></i> Profile <span class="soon-badge">Soon</span></a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Settings" aria-disabled="true"><i class="fa-solid fa-gear"></i> Settings <span class="soon-badge">Soon</span></a>
+    </nav>
+
+    <div class="lang-select-wrap">
+      <i class="fa-solid fa-globe"></i>
+      <select class="lang-select" aria-label="Select language">
+        <option>English</option>
+      </select>
+      <i class="fa-solid fa-chevron-down"></i>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="icon-shield"><i class="fa-solid fa-phone-volume"></i></div>
+      <h4>Need immediate help?</h4>
+      <p>Connect with emergency services in your area.</p>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search diseases, symptoms, vaccines…" aria-label="Search">
+      </div>
+
+      <div class="topbar-actions">
+        <div class="location-chip">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Bhubaneswar, Odisha</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+
+        <button class="icon-btn" id="notifBell" aria-label="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="badge-dot">3</span>
+        </button>
+
+        <button class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Toggle dark mode">
+          <span class="knob">
+            <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
+            <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
+          </span>
+        </button>
+
+        <div class="avatar" role="img" aria-label="User profile: US">US</div>
+      </div>
+    </header>
+
+    <!-- CHAT LAYOUT -->
+    <div class="chat-layout" id="mainContent">
+
+      <!-- CHAT PANEL -->
+      <section class="chat-panel">
+        <div class="chat-head">
+          <div class="chat-head-left">
+            <div class="bot-avatar"><i class="fa-solid fa-robot"></i></div>
+            <div>
+              <h3>Chat Assistant</h3>
+              <p>Ask me anything about your health. I'm here to help!</p>
+            </div>
+          </div>
+          <button class="clear-btn" id="clearChatBtn"><i class="fa-solid fa-trash-can"></i> Clear Chat</button>
+        </div>
+
+        <div class="chat-messages skeleton-block" aria-hidden="true" role="status" aria-label="Loading chat">
+          <div class="skel-msg-row">
+            <div class="skel skel-circle"></div>
+            <div class="skel skel-bubble"><div class="skel skel-line w-80"></div><div class="skel skel-line sm w-60"></div></div>
+          </div>
+        </div>
+        <div class="chat-messages real-content" id="chatMessages" aria-live="polite" role="log" aria-label="Chat conversation" hidden>
+          <div class="msg-row bot">
+            <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+            <div class="msg-bubble">
+              Namaste! 🙏<br>
+              I am HealthBridge AI, your health assistant. How can I help you today?
+              <span class="msg-time">10:30 AM</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Type your message…" aria-label="Type your message">
+          <button class="mic-btn" aria-label="Voice input"><i class="fa-solid fa-microphone"></i></button>
+          <button class="send-btn" id="sendBtn" aria-label="Send message"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+        <p class="disclaimer">Disclaimer: This information is for awareness only. Please consult a doctor for medical advice.</p>
+      </section>
+
+      <!-- RIGHT SIDE -->
+      <aside class="chat-side">
+
+        <div class="panel card tip-of-day">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-lightbulb"></i> Health Tip of the Day</h3>
+          </div>
+          <p style="font-size:13px; color:var(--text-secondary); line-height:1.6;">
+            Drink plenty of water, eat fresh fruits, and get enough sleep to boost your immunity.
+          </p>
+        </div>
+
+        <div class="panel card">
+          <div class="panel-head"><h3>Quick Actions</h3></div>
+          <div class="qa-grid skeleton-block" aria-hidden="true" role="status" aria-label="Loading quick actions">
+            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
+            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
+            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
+            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
+            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
+            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
+          </div>
+          <div class="qa-grid real-content" hidden>
+            <button class="qa-item" data-question="What are common symptoms I should watch for?">
+              <i class="fa-solid fa-stethoscope"></i>
+              <span>Symptom Checker</span>
+            </button>
+            <button class="qa-item" data-question="Tell me about vaccine schedules">
+              <i class="fa-solid fa-syringe"></i>
+              <span>Vaccination Schedule</span>
+            </button>
+            <button class="qa-item" data-question="Tell me about disease awareness">
+              <i class="fa-solid fa-book-medical"></i>
+              <span>Disease Awareness</span>
+            </button>
+            <button class="qa-item" data-question="Find nearby health centers">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>Nearby Centers</span>
+            </button>
+            <button class="qa-item" data-question="What are today's active health alerts?">
+              <i class="fa-solid fa-bell"></i>
+              <span>Health Alerts</span>
+            </button>
+            <button class="qa-item" data-question="I need emergency help">
+              <i class="fa-solid fa-phone-volume"></i>
+              <span>Emergency Help</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel card">
+          <div class="panel-head"><h3>Suggested Questions</h3></div>
+
+          <div class="suggested-list skeleton-block" aria-hidden="true" role="status" aria-label="Loading suggested questions">
+            <div class="skel skel-block" style="height:38px;"></div>
+            <div class="skel skel-block" style="height:38px;"></div>
+            <div class="skel skel-block" style="height:38px;"></div>
+            <div class="skel skel-block" style="height:38px;"></div>
+          </div>
+
+          <div class="suggested-list real-content" id="suggestedList" hidden>
+            <button class="suggested-item" data-question="What are the symptoms of dengue fever?">
+              <span>What are the symptoms of dengue fever?</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button class="suggested-item" data-question="When does fever in children become dangerous?">
+              <span>When does fever in children become dangerous?</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button class="suggested-item" data-question="How can I protect myself from malaria?">
+              <span>How can I protect myself from malaria?</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button class="suggested-item" data-question="Tell me about ORS and its use.">
+              <span>Tell me about ORS and its use.</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="empty-state" id="suggestedEmptyState" hidden>
+            <div class="empty-icon"><i class="fa-solid fa-comments"></i></div>
+            <h4>You're All Caught Up</h4>
+            <p>You've asked every suggested question. Refresh for a new set.</p>
+            <button class="empty-action" id="suggestedRefreshBtn" type="button"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <footer class="footer">
+      © 2026 HealthBridge AI — Smart VIT Hackathon 2026 &nbsp;|&nbsp; An initiative for public health awareness
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
