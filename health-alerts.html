@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Alerts · HealthBridge AI</title>
+<meta name="description" content="HealthBridge AI Health Alerts — stay informed about important health risks and public health updates in your area.">
+
+<!-- Fonts & Icons -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="health-alerts.css">
+</head>
+<body>
+
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+      <div class="brand-text">
+        <h1>HealthBridge AI</h1>
+        <span>Your AI Health Companion</span>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a href="chat.html" class="nav-link"><i class="fa-solid fa-comment-medical"></i> Chat Assistant</a>
+      <a href="symptom-checker.html" class="nav-link"><i class="fa-solid fa-stethoscope"></i> Symptom Checker</a>
+      <a href="disease-awareness.html" class="nav-link"><i class="fa-solid fa-book-medical"></i> Disease Awareness</a>
+      <a href="vaccination-tracker.html" class="nav-link"><i class="fa-solid fa-syringe"></i> Vaccination Tracker</a>
+      <a href="health-alerts.html" class="nav-link active" aria-current="page"><i class="fa-solid fa-bell"></i> Health Alerts</a>
+      <a href="daily-health-tips.html" class="nav-link"><i class="fa-solid fa-lightbulb"></i> Daily Health Tips</a>
+      <a href="emergency-help.html" class="nav-link"><i class="fa-solid fa-phone-volume"></i> Emergency Help</a>
+      <a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Settings" aria-disabled="true"><i class="fa-solid fa-gear"></i> Settings <span class="soon-badge">Soon</span></a>
+    </nav>
+
+    <div class="lang-select-wrap">
+      <i class="fa-solid fa-globe"></i>
+      <select class="lang-select" aria-label="Select language">
+        <option>English</option>
+      </select>
+      <i class="fa-solid fa-chevron-down"></i>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="icon-shield"><i class="fa-solid fa-bell"></i></div>
+      <h4>Stay informed, stay safe.</h4>
+      <p>Get real-time health alerts and updates in your area.</p>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search diseases, symptoms, vaccines…" aria-label="Search">
+      </div>
+
+      <div class="topbar-actions">
+        <div class="location-chip">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Bhubaneswar, Odisha</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+
+        <button class="icon-btn" id="notifBell" aria-label="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="badge-dot">3</span>
+        </button>
+
+        <button class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Toggle dark mode">
+          <span class="knob">
+            <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
+            <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
+          </span>
+        </button>
+
+        <div class="avatar" role="img" aria-label="User profile: US">US</div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main class="page" id="mainContent">
+
+      <div class="page-header ha-page-header">
+        <div>
+          <h2>Health Alerts</h2>
+          <p>Stay informed about important health risks and public health updates in your area.</p>
+          <span class="ha-location-badge"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Bhubaneswar, Odisha</span>
+        </div>
+        
+      </div>
+
+      <!-- ============ ALERT SUMMARY ============ -->
+      <div class="ha-summary-grid">
+        <div class="panel card reveal ha-summary-card ha-summary-active">
+          <div class="ha-summary-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+          <div class="ha-summary-text">
+            <span class="ha-summary-label">Active Alerts</span>
+            <strong class="ha-summary-value">3</strong>
+            <span class="ha-summary-sub">In your area</span>
+          </div>
+        </div>
+        <div class="panel card reveal ha-summary-card ha-summary-high">
+          <div class="ha-summary-icon"><i class="fa-solid fa-radiation" aria-hidden="true"></i></div>
+          <div class="ha-summary-text">
+            <span class="ha-summary-label">High Priority</span>
+            <strong class="ha-summary-value">1</strong>
+            <span class="ha-summary-sub">Needs attention</span>
+          </div>
+        </div>
+        <div class="panel card reveal ha-summary-card ha-summary-medium">
+          <div class="ha-summary-icon"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></div>
+          <div class="ha-summary-text">
+            <span class="ha-summary-label">Medium Priority</span>
+            <strong class="ha-summary-value">2</strong>
+            <span class="ha-summary-sub">Being monitored</span>
+          </div>
+        </div>
+        <div class="panel card reveal ha-summary-card ha-summary-updates">
+          <div class="ha-summary-icon"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></div>
+          <div class="ha-summary-text">
+            <span class="ha-summary-label">Recent Updates</span>
+            <strong class="ha-summary-value">5</strong>
+            <span class="ha-summary-sub">In the last 7 days</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="ha-prototype-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> These are prototype/demo figures for design purposes — not verified real-time public health statistics.</p>
+
+      <!-- ============ MAIN LAYOUT ============ -->
+      <div class="ha-layout">
+
+        <div class="ha-main">
+
+          <!-- ACTIVE HEALTH ALERTS -->
+          <section class="panel card reveal">
+            <div class="panel-head"><h3>Active Health Alerts</h3></div>
+
+            <!-- FILTERS -->
+            <div class="ha-filter-bar">
+              <div class="ha-search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="text" id="haSearchInput" placeholder="Search alerts…" aria-label="Search alerts">
+              </div>
+              <div class="ha-severity-filters" id="haSeverityFilters" role="group" aria-label="Filter by severity">
+                <button type="button" class="ha-filter-chip ha-is-active" data-severity="all">All</button>
+                <button type="button" class="ha-filter-chip" data-severity="high">High</button>
+                <button type="button" class="ha-filter-chip" data-severity="medium">Medium</button>
+                <button type="button" class="ha-filter-chip" data-severity="low">Low</button>
+              </div>
+              <select class="ha-category-select" id="haCategorySelect" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+                <option value="Disease Outbreak">Disease Outbreak</option>
+                <option value="Public Health Advisory">Public Health Advisory</option>
+                <option value="Environmental">Environmental</option>
+                <option value="Seasonal">Seasonal</option>
+              </select>
+            </div>
+
+            <!-- ALERT LIST (rendered by health-alerts.js) -->
+            <div class="ha-alert-list" id="haAlertList" aria-live="polite"><!-- populated by health-alerts.js --></div>
+
+            <!-- EMPTY STATE when filters match nothing -->
+            <div class="ha-no-results" id="haNoResults" hidden>
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <p>No alerts match your search or filters.</p>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- RIGHT RAIL -->
+        <aside class="ha-side">
+
+          <!-- ALERT MAP — COMING SOON -->
+          <section class="panel card reveal ha-map-placeholder">
+            <div class="ha-map-head">
+              <h3>Alert Map</h3>
+              <span class="ha-coming-soon">Coming Soon</span>
+            </div>
+            <div class="ha-map-art" aria-hidden="true">
+              <i class="fa-solid fa-map-location-dot"></i>
+            </div>
+            <p>View health alerts geographically with district-level risk zones and nearby advisories.</p>
+          </section>
+
+          <!-- HOW TO STAY SAFE -->
+          <section class="panel card reveal ha-safety-card">
+            <div class="panel-head"><h3><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> How to Stay Safe</h3></div>
+            <ul class="ha-safety-list">
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Follow local health advisories</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Maintain good hygiene</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Use safe drinking water</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Seek medical attention when symptoms are severe</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Follow vaccination and prevention guidance</li>
+            </ul>
+          </section>
+
+        </aside>
+      </div>
+
+    </main>
+
+    <footer class="footer">
+      © 2026 HealthBridge AI — Smart VIT Hackathon 2026 &nbsp;|&nbsp; An initiative for public health awareness
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+<script src="health-alerts.js"></script>
+</body>
+</html>

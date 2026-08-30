@@ -719,6 +719,675 @@
   }
 
   /* ---------------------------------------------------
+     SYMPTOM CHECKER
+     Self-contained controller for the 4-step flow.
+     No-ops immediately if the page's form isn't present.
+  --------------------------------------------------- */
+  function initSymptomChecker() {
+    const form = document.getElementById('scForm');
+    if (!form) return;
+
+    const state = {
+      description: '', symptoms: [], bodyAreas: [], duration: '', severity: '',
+      warningSigns: [], conditions: '', medications: '', exposure: '', additionalInfo: ''
+    };
+
+    let currentStep = 1;
+
+    const stepper = document.getElementById('scStepper');
+    const stepBtns = stepper ? stepper.querySelectorAll('.sc-step-btn') : [];
+    const stepListItems = stepper ? stepper.querySelectorAll('.sc-step') : [];
+    const panels = form.querySelectorAll('.sc-step-panel');
+
+    const descriptionEl = document.getElementById('scDescription');
+    const charCountEl = document.getElementById('scCharCount');
+    const symptomChipsWrap = document.getElementById('scSymptomChips');
+    const areaChipsWrap = document.getElementById('scBodyAreaChips');
+    const step1Error = document.getElementById('scStep1Error');
+    const step2Error = document.getElementById('scStep2Error');
+    const emergencyBanner = document.getElementById('scEmergencyBanner');
+    const reviewList = document.getElementById('scReviewList');
+    const causeGrid = document.getElementById('scCauseGrid');
+    const nextStepEl = document.getElementById('scNextStep');
+    const overallGuidanceEl = document.getElementById('scOverallGuidance');
+    const restartBtn = document.getElementById('scRestartBtn');
+    const howItWorksBtn = document.getElementById('scHowItWorksBtn');
+
+    function clearStep1Error() { if (step1Error) step1Error.hidden = true; }
+    function clearStep2Error() { if (step2Error) step2Error.hidden = true; }
+
+    function wireChipGroup(wrap, list) {
+      if (!wrap) return;
+      wrap.querySelectorAll('.sc-chip').forEach(chip => {
+        chip.setAttribute('aria-pressed', 'false');
+        chip.addEventListener('click', () => {
+          const val = chip.dataset.value;
+          const idx = list.indexOf(val);
+          if (idx > -1) {
+            list.splice(idx, 1);
+            chip.classList.remove('is-selected');
+            chip.setAttribute('aria-pressed', 'false');
+          } else {
+            list.push(val);
+            chip.classList.add('is-selected');
+            chip.setAttribute('aria-pressed', 'true');
+          }
+          if (wrap === symptomChipsWrap) clearStep1Error();
+        });
+      });
+    }
+    wireChipGroup(symptomChipsWrap, state.symptoms);
+    wireChipGroup(areaChipsWrap, state.bodyAreas);
+
+    if (descriptionEl) {
+      descriptionEl.addEventListener('input', () => {
+        state.description = descriptionEl.value;
+        if (charCountEl) charCountEl.textContent = String(descriptionEl.value.length);
+        clearStep1Error();
+      });
+    }
+
+    form.querySelectorAll('input[name="scDuration"]').forEach(input => {
+      input.addEventListener('change', () => { state.duration = input.value; clearStep2Error(); });
+    });
+    form.querySelectorAll('input[name="scSeverity"]').forEach(input => {
+      input.addEventListener('change', () => { state.severity = input.value; clearStep2Error(); });
+    });
+
+    const contextMap = { scConditions: 'conditions', scMedications: 'medications', scExposure: 'exposure', scAdditionalInfo: 'additionalInfo' };
+    Object.keys(contextMap).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => { state[contextMap[id]] = el.value; });
+    });
+
+    const warningInputs = form.querySelectorAll('.sc-warning-chip input[type="checkbox"]');
+    warningInputs.forEach(input => {
+      input.addEventListener('change', () => {
+        state.warningSigns = Array.from(warningInputs).filter(i => i.checked).map(i => i.value);
+        if (emergencyBanner) emergencyBanner.hidden = state.warningSigns.length === 0;
+      });
+    });
+
+    function renderStepper() {
+      stepListItems.forEach(li => {
+        const n = parseInt(li.dataset.step, 10);
+        li.classList.toggle('is-current', n === currentStep);
+        li.classList.toggle('is-complete', n < currentStep);
+        const btn = li.querySelector('.sc-step-btn');
+        if (btn) {
+          btn.disabled = n > currentStep;
+          if (n === currentStep) btn.setAttribute('aria-current', 'step');
+          else btn.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function showStep(n) {
+      currentStep = n;
+      panels.forEach(panel => { panel.hidden = parseInt(panel.dataset.stepPanel, 10) !== n; });
+      renderStepper();
+      if (n === 3) renderReview();
+      if (n === 4) renderResults();
+      const main = form.closest('.sc-main');
+      if (main) main.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    stepBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const goto = parseInt(btn.dataset.goto, 10);
+        if (!btn.disabled) showStep(goto);
+      });
+    });
+
+    form.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === 'next') {
+        const from = parseInt(btn.dataset.from, 10);
+        if (from === 1) {
+          if (!state.description.trim() && state.symptoms.length === 0) {
+            if (step1Error) step1Error.hidden = false;
+            return;
+          }
+          showStep(2);
+        } else if (from === 2) {
+          if (state.warningSigns.length > 0) {
+            if (emergencyBanner) emergencyBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast('Please seek emergency care before continuing', 'fa-triangle-exclamation');
+            return;
+          }
+          if (!state.duration || !state.severity) {
+            if (step2Error) step2Error.hidden = false;
+            return;
+          }
+          showStep(3);
+        }
+      } else if (action === 'back') {
+        showStep(parseInt(btn.dataset.from, 10) - 1);
+      } else if (action === 'analyze') {
+        showStep(4);
+      }
+    });
+
+    if (restartBtn) {
+      restartBtn.addEventListener('click', () => {
+        state.description = ''; state.symptoms = []; state.bodyAreas = [];
+        state.duration = ''; state.severity = ''; state.warningSigns = [];
+        state.conditions = ''; state.medications = ''; state.exposure = ''; state.additionalInfo = '';
+
+        if (descriptionEl) descriptionEl.value = '';
+        if (charCountEl) charCountEl.textContent = '0';
+        form.querySelectorAll('.sc-chip.is-selected').forEach(c => { c.classList.remove('is-selected'); c.setAttribute('aria-pressed', 'false'); });
+        form.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
+        form.querySelectorAll('input[type="checkbox"]').forEach(c => { c.checked = false; });
+        form.querySelectorAll('.sc-context-item input').forEach(i => { i.value = ''; });
+        if (emergencyBanner) emergencyBanner.hidden = true;
+        if (step1Error) step1Error.hidden = true;
+        if (step2Error) step2Error.hidden = true;
+
+        showToast('Starting a new check', 'fa-rotate-left');
+        showStep(1);
+      });
+    }
+
+    if (howItWorksBtn) {
+      howItWorksBtn.addEventListener('click', () => {
+        showToast('Describe your symptoms, answer a few questions, then review before we suggest next steps', 'fa-circle-question');
+      });
+    }
+
+    function renderReview() {
+      if (!reviewList) return;
+      const blocks = [];
+
+      blocks.push(`
+        <div class="sc-review-block">
+          <div class="sc-review-block-head">
+            <h4>Symptoms</h4>
+            <button type="button" class="sc-edit-link" data-goto-edit="1"><i class="fa-solid fa-pen"></i> Edit</button>
+          </div>
+          ${state.description.trim() ? `<p>${escapeHtml(state.description.trim())}</p>` : ''}
+          ${state.symptoms.length ? `<div class="sc-pill-list">${state.symptoms.map(s => `<span class="sc-pill">${escapeHtml(s)}</span>`).join('')}</div>` : ''}
+          ${(!state.description.trim() && !state.symptoms.length) ? '<p class="sc-review-empty">Not provided</p>' : ''}
+        </div>
+      `);
+
+      blocks.push(`
+        <div class="sc-review-block">
+          <div class="sc-review-block-head">
+            <h4>Affected Areas</h4>
+            <button type="button" class="sc-edit-link" data-goto-edit="1"><i class="fa-solid fa-pen"></i> Edit</button>
+          </div>
+          ${state.bodyAreas.length ? `<div class="sc-pill-list">${state.bodyAreas.map(a => `<span class="sc-pill">${escapeHtml(a)}</span>`).join('')}</div>` : '<p class="sc-review-empty">Not specified</p>'}
+        </div>
+      `);
+
+      blocks.push(`
+        <div class="sc-review-block">
+          <div class="sc-review-block-head">
+            <h4>Duration &amp; Severity</h4>
+            <button type="button" class="sc-edit-link" data-goto-edit="2"><i class="fa-solid fa-pen"></i> Edit</button>
+          </div>
+          <p>${escapeHtml(state.duration)} &middot; ${escapeHtml(state.severity)}</p>
+        </div>
+      `);
+
+      const extras = [];
+      if (state.conditions.trim()) extras.push(`<p><strong>Conditions:</strong> ${escapeHtml(state.conditions.trim())}</p>`);
+      if (state.medications.trim()) extras.push(`<p><strong>Medications:</strong> ${escapeHtml(state.medications.trim())}</p>`);
+      if (state.exposure.trim()) extras.push(`<p><strong>Exposure/Travel:</strong> ${escapeHtml(state.exposure.trim())}</p>`);
+      if (state.additionalInfo.trim()) extras.push(`<p><strong>Other:</strong> ${escapeHtml(state.additionalInfo.trim())}</p>`);
+      if (extras.length) {
+        blocks.push(`
+          <div class="sc-review-block">
+            <div class="sc-review-block-head">
+              <h4>Additional Information</h4>
+              <button type="button" class="sc-edit-link" data-goto-edit="2"><i class="fa-solid fa-pen"></i> Edit</button>
+            </div>
+            ${extras.join('')}
+          </div>
+        `);
+      }
+
+      reviewList.innerHTML = blocks.join('');
+      reviewList.querySelectorAll('[data-goto-edit]').forEach(btn => {
+        btn.addEventListener('click', () => showStep(parseInt(btn.dataset.gotoEdit, 10)));
+      });
+    }
+
+    const CAUSE_LIBRARY = [
+      { match: ['Fever', 'Body Ache', 'Fatigue'], name: 'Common viral infection', why: 'Fever, fatigue and body aches are commonly associated with viral infections.' },
+      { match: ['Cough', 'Sore Throat'], name: 'Upper respiratory infection', why: 'Cough and sore throat together may be associated with a cold or throat infection.' },
+      { match: ['Nausea', 'Vomiting', 'Diarrhea'], name: 'Digestive upset', why: 'Nausea, vomiting and diarrhea can be related to a stomach infection or food-related upset.' },
+      { match: ['Headache'], name: 'Tension headache or migraine', why: 'Headaches without other severe symptoms may be associated with tension or migraine.' },
+      { match: ['Fever'], name: 'General infection', why: 'Fever alone could be related to a range of common infections.' }
+    ];
+
+    function computeCauses() {
+      const found = [];
+      for (const entry of CAUSE_LIBRARY) {
+        if (entry.match.some(sym => state.symptoms.includes(sym))) found.push(entry);
+        if (found.length >= 3) break;
+      }
+      if (found.length === 0) {
+        found.push({ name: 'Non-specific symptoms', why: 'Your description doesn\u2019t closely match a common pattern in our reference list \u2014 a healthcare professional can assess this more accurately.' });
+      }
+      return found;
+    }
+
+    function computeTier() {
+      if (state.warningSigns.length > 0) return 'emergency';
+      if (state.severity === 'Severe') return 'urgent';
+      if (state.duration === 'More than a week' || state.duration === 'More than a month') return 'consult';
+      if (state.severity === 'Moderate') return 'consult';
+      return 'selfcare';
+    }
+
+    const TIER_INFO = {
+      selfcare:  { icon: 'fa-house-medical', title: 'Self-care & monitor', text: 'Rest, stay hydrated, and monitor your symptoms. Consider seeing a doctor if things don\u2019t improve in a few days.' },
+      consult:   { icon: 'fa-user-doctor', title: 'Consult a healthcare professional', text: 'Consider speaking with a doctor to review your symptoms, especially given how long they\u2019ve lasted or their severity.' },
+      urgent:    { icon: 'fa-truck-medical', title: 'Seek urgent medical care', text: 'Your symptoms are severe enough that prompt medical attention is recommended \u2014 consider an urgent care visit today.' },
+      emergency: { icon: 'fa-triangle-exclamation', title: 'Emergency care', text: 'Based on the warning signs you selected, please seek emergency medical attention immediately.' }
+    };
+
+    function renderResults() {
+      if (overallGuidanceEl) {
+        overallGuidanceEl.textContent = state.warningSigns.length > 0
+          ? 'Because you selected one or more warning signs, please prioritize emergency care over this assessment.'
+          : 'Based on the information provided, your symptoms may have several possible causes. This is general guidance, not a diagnosis.';
+      }
+      if (causeGrid) {
+        causeGrid.innerHTML = computeCauses().map(c => `
+          <div class="sc-cause-card">
+            <div class="sc-cause-card-head">
+              <h4>${escapeHtml(c.name)}</h4>
+              <span class="sc-cause-likelihood">Possible</span>
+            </div>
+            <p>${escapeHtml(c.why)}</p>
+          </div>
+        `).join('');
+      }
+      if (nextStepEl) {
+        const tier = computeTier();
+        const info = TIER_INFO[tier];
+        nextStepEl.className = `sc-next-step tier-${tier}`;
+        nextStepEl.innerHTML = `
+          <div class="sc-next-step-icon"><i class="fa-solid ${info.icon}"></i></div>
+          <div><h4>${info.title}</h4><p>${info.text}</p></div>
+        `;
+      }
+    }
+
+    renderStepper();
+  }
+
+  /* ---------------------------------------------------
+     EMERGENCY HELP
+     No-ops immediately if the page's contact list isn't present.
+     Contact numbers are kept in one small config array so they
+     stay easy to correct/update — nothing here is invented.
+  --------------------------------------------------- */
+  function initEmergencyHelp() {
+    const contactListEl = document.getElementById('ehContactList');
+    if (!contactListEl) return;
+
+    const EMERGENCY_CONTACTS = [
+      { name: 'National Emergency Number', desc: 'All emergencies', number: '112', icon: 'fa-phone', color: 'red' },
+      { name: 'Ambulance Service', desc: 'Emergency medical assistance', number: '108', icon: 'fa-truck-medical', color: 'blue' },
+      { name: 'Police', desc: 'Law enforcement assistance', number: '100', icon: 'fa-shield-halved', color: 'green' },
+      { name: 'Fire Service', desc: 'Fire and rescue emergencies', number: '101', icon: 'fa-fire', color: 'amber' },
+      { name: 'Women Helpline', desc: '24/7 support and assistance', number: '1091', icon: 'fa-person-dress', color: 'purple' }
+    ];
+
+    contactListEl.innerHTML = EMERGENCY_CONTACTS.map(c => `
+      <div class="eh-contact-item">
+        <div class="eh-contact-icon sc-ic-${c.color}"><i class="fa-solid ${c.icon}"></i></div>
+        <div class="eh-contact-body">
+          <h4>${escapeHtml(c.name)}</h4>
+          <p>${escapeHtml(c.desc)}</p>
+        </div>
+        <a href="tel:${c.number}" class="eh-contact-call c-${c.color}"><i class="fa-solid fa-phone"></i> Call ${c.number}</a>
+      </div>
+    `).join('');
+
+    const EMERGENCY_SYMPTOMS = [
+      { name: 'Chest Pain', desc: 'Tightness, pressure or discomfort', icon: 'fa-heart-pulse', color: 'red',
+        guidance: 'Chest pain or pressure can be serious. Sit down, try to stay calm, and avoid physical exertion. Do not drive yourself — call for emergency help right away.' },
+      { name: 'Breathing Difficulty', desc: 'Shortness of breath or struggle', icon: 'fa-lungs', color: 'blue',
+        guidance: 'Sit upright if possible and loosen any tight clothing. Try to stay calm. If breathing doesn\u2019t improve quickly, this needs emergency care.' },
+      { name: 'Severe Bleeding', desc: 'Heavy bleeding that won\u2019t stop', icon: 'fa-droplet', color: 'teal',
+        guidance: 'Apply firm, direct pressure to the wound with a clean cloth if you can do so safely. Keep the person still and call for emergency help immediately.' },
+      { name: 'Loss of Consciousness', desc: 'Fainting or unresponsiveness', icon: 'fa-user-injured', color: 'purple',
+        guidance: 'Check if the person is breathing and call for emergency help immediately. Do not leave them alone, and don\u2019t give them food or water.' },
+      { name: 'Severe Headache', desc: 'Sudden, intense head pain', icon: 'fa-head-side-virus', color: 'amber',
+        guidance: 'A sudden, very severe headache needs urgent medical evaluation. Keep the person still in a quiet, dim space while help is on the way.' },
+      { name: 'Accidents & Injuries', desc: 'Falls, burns or serious injuries', icon: 'fa-truck-medical', color: 'indigo',
+        guidance: 'Keep the person still and avoid moving them if a neck or back injury is possible. Call for emergency help immediately.' }
+    ];
+
+    const symptomGrid = document.getElementById('ehSymptomGrid');
+    const guidancePanel = document.getElementById('ehSymptomGuidance');
+
+    if (symptomGrid) {
+      symptomGrid.innerHTML = EMERGENCY_SYMPTOMS.map((s, i) => `
+        <button type="button" class="eh-symptom-card" data-index="${i}" aria-expanded="false">
+          <div class="eh-symptom-icon sc-ic-${s.color}"><i class="fa-solid ${s.icon}"></i></div>
+          <div>
+            <h4>${escapeHtml(s.name)}</h4>
+            <p>${escapeHtml(s.desc)}</p>
+          </div>
+        </button>
+      `).join('');
+
+      symptomGrid.querySelectorAll('.eh-symptom-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const alreadyOpen = card.getAttribute('aria-expanded') === 'true';
+          symptomGrid.querySelectorAll('.eh-symptom-card').forEach(c => c.setAttribute('aria-expanded', 'false'));
+
+          if (alreadyOpen) {
+            if (guidancePanel) guidancePanel.hidden = true;
+            return;
+          }
+          card.setAttribute('aria-expanded', 'true');
+          const s = EMERGENCY_SYMPTOMS[parseInt(card.dataset.index, 10)];
+          if (guidancePanel) {
+            guidancePanel.innerHTML = `
+              <h4><i class="fa-solid ${s.icon}"></i> ${escapeHtml(s.name)}</h4>
+              <p>${escapeHtml(s.guidance)}</p>
+              <a href="tel:112" class="eh-call-btn eh-call-btn-inline"><i class="fa-solid fa-phone"></i><span>Call Emergency<strong>112</strong></span></a>
+            `;
+            guidancePanel.hidden = false;
+          }
+        });
+      });
+    }
+
+    /* ---- Share location / Enable location (geolocation only requested on click) ---- */
+    function requestLocation(onDone) {
+      if (!('geolocation' in navigator)) {
+        showToast('Location services aren\u2019t available on this device', 'fa-triangle-exclamation');
+        return;
+      }
+      showToast('Requesting location access…', 'fa-location-crosshairs');
+      navigator.geolocation.getCurrentPosition(
+        () => { showToast('Location captured — ready to share with emergency contacts', 'fa-location-dot'); onDone && onDone(); },
+        () => { showToast('Location access was denied or unavailable', 'fa-triangle-exclamation'); },
+        { timeout: 8000 }
+      );
+    }
+
+    const shareLocationBtn = document.getElementById('ehShareLocationBtn');
+    if (shareLocationBtn) shareLocationBtn.addEventListener('click', () => requestLocation());
+
+    const enableLocationBtn = document.getElementById('ehEnableLocationBtn');
+    if (enableLocationBtn) {
+      enableLocationBtn.addEventListener('click', () => {
+        requestLocation(() => showToast('Nearby hospital data will appear here once connected', 'fa-hospital'));
+      });
+    }
+
+    /* ---- View / add emergency contacts (no personal contacts exist yet) ---- */
+    const viewContactsBtn = document.getElementById('ehViewContactsBtn');
+    const contactsEmpty = document.getElementById('ehContactsEmpty');
+    if (viewContactsBtn && contactsEmpty) {
+      viewContactsBtn.addEventListener('click', () => {
+        const open = contactsEmpty.hidden;
+        contactsEmpty.hidden = !open;
+        viewContactsBtn.setAttribute('aria-expanded', String(open));
+        if (open) contactsEmpty.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+    const addContactBtn = document.getElementById('ehAddContactBtn');
+    if (addContactBtn) {
+      addContactBtn.addEventListener('click', () => showToast('Saved emergency contacts are coming in a future update', 'fa-hourglass-half'));
+    }
+
+    /* ---- "Emergency Information" header button ---- */
+    const infoBtn = document.getElementById('ehInfoBtn');
+    if (infoBtn) {
+      infoBtn.addEventListener('click', () => {
+        showToast('In a life-threatening emergency, always call 112 first — this page is guidance, not a replacement for emergency services', 'fa-circle-info');
+      });
+    }
+  }
+
+  /* =====================================================
+     PROFILE
+     Only runs on profile.html (guarded by element existence).
+     No personal or medical data is stored or invented here —
+     `profileState` mirrors exactly what's shown in the UI
+     (currently all empty), and completeness is calculated
+     from it rather than hardcoded, so the percentage stays
+     accurate once real data is ever wired in.
+  ===================================================== */
+  function initProfile() {
+    const ring = document.getElementById('pfRingProgress');
+    const pctLabel = document.getElementById('pfCompletenessPct');
+    const note = document.getElementById('pfCompletenessNote');
+    if (!ring || !pctLabel) return; // not on this page
+
+    const profileState = {
+      fullName: null,
+      email: null,
+      phone: null,
+      location: null,
+      bloodGroup: null,
+      dob: null,
+      height: null,
+      weight: null,
+      conditions: null,
+      allergies: null,
+      emergencyContacts: [] // empty array = none added
+    };
+
+    function computeCompleteness(state) {
+      const fields = ['fullName', 'email', 'phone', 'location', 'bloodGroup', 'dob', 'height', 'weight', 'conditions', 'allergies'];
+      let filled = 0;
+      fields.forEach(key => {
+        if (state[key] !== null && String(state[key]).trim() !== '') filled++;
+      });
+      if (Array.isArray(state.emergencyContacts) && state.emergencyContacts.length > 0) filled++;
+      const total = fields.length + 1; // +1 for emergency contacts
+      return Math.round((filled / total) * 100);
+    }
+
+    function renderCompleteness() {
+      const pct = computeCompleteness(profileState);
+      const circumference = 2 * Math.PI * 36; // matches r=36 on the SVG circle
+      const offset = circumference - (pct / 100) * circumference;
+      ring.style.strokeDashoffset = offset;
+      pctLabel.textContent = `${pct}%`;
+
+      if (note) {
+        if (pct === 0) {
+          note.textContent = 'Your profile is empty. Add your information to get more personalized guidance.';
+        } else if (pct < 100) {
+          note.textContent = `Your profile is ${pct}% complete. Keep adding details for better recommendations.`;
+        } else {
+          note.textContent = 'Great! Your profile is fully complete.';
+        }
+      }
+    }
+
+    /* ---------- Display rendering (profileState -> pf-field-value spans) ---------- */
+    const FALLBACK_TEXT = {
+      conditions: 'None provided',
+      allergies: 'None provided'
+    };
+
+    function formatDobForDisplay(isoDate) {
+      // isoDate is "YYYY-MM-DD" from <input type="date">
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const [y, m, d] = parts;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const monthIdx = Number(m) - 1;
+      if (monthIdx < 0 || monthIdx > 11) return isoDate;
+      return `${Number(d)} ${months[monthIdx]} ${y}`;
+    }
+
+    function renderProfileFields() {
+      Object.keys(profileState).forEach(key => {
+        if (key === 'emergencyContacts') return;
+        const value = profileState[key];
+        const hasValue = value !== null && String(value).trim() !== '';
+        const displayText = hasValue
+          ? (key === 'dob' ? formatDobForDisplay(value) : value)
+          : (FALLBACK_TEXT[key] || 'Not provided');
+
+        document.querySelectorAll(`[data-pf-field="${key}"]`).forEach(el => {
+          el.textContent = displayText;
+          el.classList.toggle('pf-empty-value', !hasValue);
+        });
+      });
+    }
+
+    renderProfileFields();
+    renderCompleteness();
+
+    /* ---------- Edit mode ---------- */
+    const editBtn = document.getElementById('pfEditBtn');
+    if (!editBtn) return; // edit UI not present
+
+    const personalPanel = document.getElementById('pfPersonalPanel');
+    const healthPanel = document.getElementById('pfHealthPanel');
+    const editPanels = [personalPanel, healthPanel].filter(Boolean);
+    const inputEls = document.querySelectorAll('[data-pf-input]');
+    const actionRows = document.querySelectorAll('.pf-edit-actions');
+
+    const REQUIRED_FIELDS = ['fullName', 'email'];
+    let isEditing = false;
+    let stateSnapshot = null;
+
+    function getInputEl(key) {
+      return document.querySelector(`[data-pf-input="${key}"]`);
+    }
+
+    function clearFieldError(key) {
+      const errorEl = document.getElementById(`pfError${key.charAt(0).toUpperCase()}${key.slice(1)}`);
+      const inputEl = getInputEl(key);
+      if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
+      if (inputEl) inputEl.classList.remove('pf-input-invalid');
+    }
+
+    function showFieldError(key, message) {
+      const errorEl = document.getElementById(`pfError${key.charAt(0).toUpperCase()}${key.slice(1)}`);
+      const inputEl = getInputEl(key);
+      if (errorEl) { errorEl.hidden = false; errorEl.textContent = message; }
+      if (inputEl) inputEl.classList.add('pf-input-invalid');
+    }
+
+    function clearAllErrors() {
+      REQUIRED_FIELDS.forEach(clearFieldError);
+    }
+
+    function populateInputsFromState() {
+      inputEls.forEach(input => {
+        const key = input.dataset.pfInput;
+        input.value = profileState[key] || '';
+      });
+    }
+
+    function enterEditMode() {
+      isEditing = true;
+      stateSnapshot = Object.assign({}, profileState); // shallow copy is sufficient (all values are primitives)
+      populateInputsFromState();
+      clearAllErrors();
+
+      editPanels.forEach(panel => {
+        panel.classList.add('pf-editing');
+        panel.querySelectorAll('[data-pf-field]').forEach(el => { el.hidden = true; });
+      });
+      inputEls.forEach(input => { input.hidden = false; });
+      actionRows.forEach(row => { row.hidden = false; });
+
+      editBtn.hidden = true;
+
+      const firstInput = document.getElementById('pfInputFullName');
+      if (firstInput) firstInput.focus();
+    }
+
+    function exitEditMode() {
+      isEditing = false;
+      stateSnapshot = null;
+
+      editPanels.forEach(panel => {
+        panel.classList.remove('pf-editing');
+        panel.querySelectorAll('[data-pf-field]').forEach(el => { el.hidden = false; });
+      });
+      inputEls.forEach(input => { input.hidden = true; });
+      actionRows.forEach(row => { row.hidden = true; });
+      clearAllErrors();
+
+      editBtn.hidden = false;
+    }
+
+    function validateEmail(value) {
+      // Basic, deliberately permissive email shape check — not full RFC validation.
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    function validate() {
+      clearAllErrors();
+      let isValid = true;
+
+      const fullNameInput = getInputEl('fullName');
+      const fullName = fullNameInput ? fullNameInput.value.trim() : '';
+      if (!fullName) {
+        showFieldError('fullName', 'Full name is required.');
+        isValid = false;
+      }
+
+      const emailInput = getInputEl('email');
+      const email = emailInput ? emailInput.value.trim() : '';
+      if (!email) {
+        showFieldError('email', 'Email is required.');
+        isValid = false;
+      } else if (!validateEmail(email)) {
+        showFieldError('email', 'Enter a valid email address.');
+        isValid = false;
+      }
+
+      return isValid;
+    }
+
+    function saveChanges() {
+      if (!validate()) return;
+
+      inputEls.forEach(input => {
+        const key = input.dataset.pfInput;
+        const value = input.value.trim();
+        profileState[key] = value === '' ? null : value;
+      });
+
+      renderProfileFields();
+      renderCompleteness();
+      exitEditMode();
+      showToast('Profile updated successfully', 'fa-circle-check');
+    }
+
+    function cancelChanges() {
+      if (stateSnapshot) {
+        Object.assign(profileState, stateSnapshot);
+      }
+      exitEditMode();
+    }
+
+    editBtn.addEventListener('click', enterEditMode);
+    document.querySelectorAll('[data-pf-save]').forEach(btn => btn.addEventListener('click', saveChanges));
+    document.querySelectorAll('[data-pf-cancel]').forEach(btn => btn.addEventListener('click', cancelChanges));
+
+    // Clear a field's error the moment the user edits it again.
+    const emailInputEl = getInputEl('email');
+    const fullNameInputEl = getInputEl('fullName');
+    if (fullNameInputEl) fullNameInputEl.addEventListener('input', () => clearFieldError('fullName'));
+    if (emailInputEl) emailInputEl.addEventListener('input', () => clearFieldError('email'));
+  }
+
+  /* ---------------------------------------------------
      INIT
   --------------------------------------------------- */
   document.addEventListener('DOMContentLoaded', () => {
@@ -730,6 +1399,9 @@
     initBellRing();
     initAlertsEmptyState();
     initSuggestedEmptyState();
+    initSymptomChecker();
+    initEmergencyHelp();
+    initProfile();
 
     // Simulated fetch delay before swapping skeletons for real content
     setTimeout(revealContent, 650 + Math.random() * 250);

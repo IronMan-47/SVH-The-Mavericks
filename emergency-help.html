@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency Help · HealthBridge AI</title>
+<meta name="description" content="HealthBridge AI Emergency Help — immediate guidance, emergency numbers, and what to do in a critical situation.">
+
+<!-- Fonts & Icons -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+      <div class="brand-text">
+        <h1>HealthBridge AI</h1>
+        <span>Your AI Health Companion</span>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a href="chat.html" class="nav-link"><i class="fa-solid fa-comment-medical"></i> Chat Assistant</a>
+      <a href="symptom-checker.html" class="nav-link"><i class="fa-solid fa-stethoscope"></i> Symptom Checker</a>
+      <a href="disease-awareness.html" class="nav-link"><i class="fa-solid fa-book-medical"></i> Disease Awareness</a>
+      <a href="vaccination-tracker.html" class="nav-link"><i class="fa-solid fa-syringe"></i> Vaccination Tracker</a>
+      <a href="health-alerts.html" class="nav-link"><i class="fa-solid fa-bell"></i> Health Alerts</a>
+      <a href="daily-health-tips.html" class="nav-link"><i class="fa-solid fa-lightbulb"></i> Daily Health Tips</a>
+      <a href="emergency-help.html" class="nav-link active" aria-current="page"><i class="fa-solid fa-phone-volume"></i> Emergency Help</a>
+      <a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Settings" aria-disabled="true"><i class="fa-solid fa-gear"></i> Settings <span class="soon-badge">Soon</span></a>
+    </nav>
+
+    <div class="lang-select-wrap">
+      <i class="fa-solid fa-globe"></i>
+      <select class="lang-select" aria-label="Select language">
+        <option>English</option>
+      </select>
+      <i class="fa-solid fa-chevron-down"></i>
+    </div>
+
+    <div class="sidebar-footer eh-sidebar-footer">
+      <div class="icon-shield eh-sidebar-icon"><i class="fa-solid fa-phone-volume"></i></div>
+      <h4>Help is just a tap away</h4>
+      <p>In an emergency, every second matters.</p>
+      <a href="#ehFlow" class="eh-sidebar-link">Learn More <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search diseases, symptoms, vaccines…" aria-label="Search">
+      </div>
+
+      <div class="topbar-actions">
+        <div class="location-chip">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Bhubaneswar, Odisha</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+
+        <button class="icon-btn" id="notifBell" aria-label="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="badge-dot">3</span>
+        </button>
+
+        <button class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Toggle dark mode">
+          <span class="knob">
+            <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
+            <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
+          </span>
+        </button>
+
+        <div class="avatar" role="img" aria-label="User profile: US">US</div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main class="page" id="mainContent">
+
+      <div class="page-header sc-page-header">
+        <div>
+          <h2>Emergency Help</h2>
+          <p>Get immediate help and guidance in critical situations.</p>
+        </div>
+        <button class="sc-howitworks-btn" id="ehInfoBtn" type="button">
+          <i class="fa-regular fa-circle-question"></i> Emergency Information
+        </button>
+      </div>
+
+      <!-- ============ 1. EMERGENCY BANNER ============ -->
+      <div class="eh-banner reveal card">
+        <div class="eh-banner-left">
+          <div class="eh-banner-icon"><i class="fa-solid fa-bell"></i></div>
+          <div>
+            <p class="eh-banner-line1">If this is a life-threatening emergency,</p>
+            <p class="eh-banner-line2">call emergency services immediately.</p>
+            <p class="eh-banner-line3">Don't wait. Your safety comes first.</p>
+          </div>
+        </div>
+        <a href="tel:112" class="eh-call-btn">
+          <i class="fa-solid fa-phone"></i>
+          <span>Call Emergency<strong>112</strong></span>
+        </a>
+      </div>
+
+      <!-- ============ 2. QUICK EMERGENCY ACTIONS ============ -->
+      <section class="panel card reveal section-gap">
+        <div class="panel-head"><h3>Quick Emergency Actions</h3></div>
+        <div class="eh-quick-grid">
+          <div class="eh-quick-card">
+            <div class="eh-quick-icon eh-ic-red"><i class="fa-solid fa-phone"></i></div>
+            <h4>Call Emergency Number</h4>
+            <p>Connect to emergency services now.</p>
+            <a href="tel:112" class="eh-quick-btn eh-btn-red">Call 112</a>
+          </div>
+          <div class="eh-quick-card">
+            <div class="eh-quick-icon eh-ic-blue"><i class="fa-solid fa-hospital"></i></div>
+            <h4>Find Nearest Hospital</h4>
+            <p>Locate hospitals and ER facilities near you.</p>
+            <button type="button" class="eh-quick-btn eh-btn-blue" data-coming-soon="Nearby Centers">Find Now</button>
+          </div>
+          <div class="eh-quick-card">
+            <div class="eh-quick-icon eh-ic-green"><i class="fa-solid fa-shield-heart"></i></div>
+            <h4>Share My Location</h4>
+            <p>Share your location with emergency contacts.</p>
+            <button type="button" class="eh-quick-btn eh-btn-green" id="ehShareLocationBtn">Share Location</button>
+          </div>
+          <div class="eh-quick-card">
+            <div class="eh-quick-icon eh-ic-purple"><i class="fa-solid fa-user-group"></i></div>
+            <h4>Emergency Contacts</h4>
+            <p>View and call your saved emergency contacts.</p>
+            <button type="button" class="eh-quick-btn eh-btn-purple" id="ehViewContactsBtn" aria-expanded="false" aria-controls="ehContactsEmpty">View Contacts</button>
+          </div>
+        </div>
+
+        <!-- Empty state for personal emergency contacts (none saved yet — never invented) -->
+        <div class="empty-state" id="ehContactsEmpty" hidden>
+          <div class="empty-icon"><i class="fa-solid fa-address-book"></i></div>
+          <h4>No Saved Contacts</h4>
+          <p>Add trusted contacts so you can reach them quickly in an emergency.</p>
+          <button class="empty-action" id="ehAddContactBtn" type="button"><i class="fa-solid fa-user-plus"></i> Add Contact</button>
+        </div>
+      </section>
+
+      <!-- ============ 3. THREE-COLUMN AREA ============ -->
+      <div class="eh-three-col section-gap">
+
+        <!-- Important Emergency Contacts -->
+        <section class="panel card reveal">
+          <div class="panel-head">
+            <h3>Important Emergency Contacts</h3>
+            <a href="#" class="link-btn" data-coming-soon="Emergency Contacts">View All</a>
+          </div>
+          <div class="eh-contact-list" id="ehContactList"><!-- populated by JS from a configurable list --></div>
+        </section>
+
+        <!-- Emergency by Symptoms -->
+        <section class="panel card reveal">
+          <div class="panel-head">
+            <div>
+              <h3>Emergency by Symptoms</h3>
+              <span class="subtitle">Select a symptom to get instant guidance</span>
+            </div>
+          </div>
+          <div class="eh-symptom-grid" id="ehSymptomGrid"><!-- populated by JS --></div>
+          <div class="eh-symptom-guidance" id="ehSymptomGuidance" hidden></div>
+          <button type="button" class="eh-viewall-btn" data-coming-soon="More Emergency Symptoms">View All Symptoms</button>
+        </section>
+
+        <!-- Nearby Hospitals -->
+        <section class="panel card reveal">
+          <div class="panel-head">
+            <h3>Nearby Hospitals</h3>
+            <a href="#" class="link-btn" data-coming-soon="Nearby Centers">View All</a>
+          </div>
+          <!-- Real hospital data isn't connected yet — honest empty state, nothing fabricated -->
+          <div class="empty-state">
+            <div class="empty-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+            <h4>Hospital Data Not Yet Connected</h4>
+            <p>Once location services are enabled, we'll show real nearby hospitals here.</p>
+            <button class="empty-action" id="ehEnableLocationBtn" type="button"><i class="fa-solid fa-location-crosshairs"></i> Enable Location</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============ 4. WHAT TO DO IN AN EMERGENCY ============ -->
+      <section class="panel card reveal section-gap" id="ehFlow">
+        <div class="panel-head"><h3>What to Do in an Emergency</h3></div>
+        <ol class="eh-steps">
+          <li class="eh-step">
+            <span class="eh-step-circle eh-ic-red">1</span>
+            <strong>Stay Calm</strong>
+            <span>Take a deep breath and stay calm.</span>
+          </li>
+          <li class="eh-step-connector" aria-hidden="true"></li>
+          <li class="eh-step">
+            <span class="eh-step-circle eh-ic-blue">2</span>
+            <strong>Call for Help</strong>
+            <span>Dial emergency number 112 immediately.</span>
+          </li>
+          <li class="eh-step-connector" aria-hidden="true"></li>
+          <li class="eh-step">
+            <span class="eh-step-circle eh-ic-teal">3</span>
+            <strong>Share Location</strong>
+            <span>Share your exact location for faster assistance.</span>
+          </li>
+          <li class="eh-step-connector" aria-hidden="true"></li>
+          <li class="eh-step">
+            <span class="eh-step-circle eh-ic-amber">4</span>
+            <strong>Follow Instructions</strong>
+            <span>Follow the operator's instructions carefully.</span>
+          </li>
+          <li class="eh-step-connector" aria-hidden="true"></li>
+          <li class="eh-step">
+            <span class="eh-step-circle eh-ic-purple">5</span>
+            <strong>Get Medical Help</strong>
+            <span>Seek immediate medical attention.</span>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ============ 5 & 6. SAFETY TIPS + GET ALERTS ============ -->
+      <div class="eh-two-col section-gap">
+        <div class="panel card reveal eh-safety-card">
+          <h4><i class="fa-solid fa-lightbulb"></i> Safety Tips</h4>
+          <ul class="eh-tip-list">
+            <li><i class="fa-solid fa-check"></i> Save emergency numbers in your phone</li>
+            <li><i class="fa-solid fa-check"></i> Keep medical information easily accessible</li>
+            <li><i class="fa-solid fa-check"></i> Inform family about your whereabouts</li>
+            <li><i class="fa-solid fa-check"></i> Learn basic first aid and CPR</li>
+            <li><i class="fa-solid fa-check"></i> Stay prepared, stay safe</li>
+          </ul>
+        </div>
+
+        <div class="panel card reveal eh-alerts-card">
+          <h4><i class="fa-solid fa-tower-broadcast"></i> Get Alerts</h4>
+          <p>Receive real-time emergency alerts and safety updates for your area.</p>
+          <button type="button" class="eh-alerts-btn" data-coming-soon="Health Alerts"><i class="fa-solid fa-bell"></i> Enable Alerts</button>
+        </div>
+      </div>
+
+      <!-- ============ 7. IMPORTANT REMINDER ============ -->
+      <div class="eh-reminder reveal card">
+        <div class="eh-reminder-left">
+          <i class="fa-solid fa-shield-heart"></i>
+          <p><strong>Important Reminder</strong><br>HealthBridge AI provides guidance, not medical diagnosis. In a real emergency, always call emergency services immediately.</p>
+        </div>
+        <span class="eh-reminder-sources"><i class="fa-solid fa-circle-check"></i> Data sources: WHO · NHM · IDSP</span>
+      </div>
+
+    </main>
+
+    <footer class="footer">
+      © 2026 HealthBridge AI — Smart VIT Hackathon 2026 &nbsp;|&nbsp; An initiative for public health awareness
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>

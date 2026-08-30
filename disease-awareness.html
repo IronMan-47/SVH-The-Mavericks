@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disease Awareness · HealthBridge AI</title>
+<meta name="description" content="HealthBridge AI Disease Awareness — learn about common health conditions, symptoms, prevention, and warning signs.">
+
+<!-- Fonts & Icons -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="disease-awareness.css">
+</head>
+<body>
+
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+      <div class="brand-text">
+        <h1>HealthBridge AI</h1>
+        <span>Your AI Health Companion</span>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a href="chat.html" class="nav-link"><i class="fa-solid fa-comment-medical"></i> Chat Assistant</a>
+      <a href="symptom-checker.html" class="nav-link"><i class="fa-solid fa-stethoscope"></i> Symptom Checker</a>
+      <a href="disease-awareness.html" class="nav-link active" aria-current="page"><i class="fa-solid fa-book-medical"></i> Disease Awareness</a>
+      <a href="vaccination-tracker.html" class="nav-link"><i class="fa-solid fa-syringe"></i> Vaccination Tracker</a>
+      <a href="health-alerts.html" class="nav-link"><i class="fa-solid fa-bell"></i> Health Alerts</a>
+      <a href="daily-health-tips.html" class="nav-link"><i class="fa-solid fa-lightbulb"></i> Daily Health Tips</a>
+      <a href="emergency-help.html" class="nav-link"><i class="fa-solid fa-phone-volume"></i> Emergency Help</a>
+      <a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a>
+      <a href="#" class="nav-link disabled" data-coming-soon="Settings" aria-disabled="true"><i class="fa-solid fa-gear"></i> Settings <span class="soon-badge">Soon</span></a>
+    </nav>
+
+    <div class="lang-select-wrap">
+      <i class="fa-solid fa-globe"></i>
+      <select class="lang-select" aria-label="Select language">
+        <option>English</option>
+      </select>
+      <i class="fa-solid fa-chevron-down"></i>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="icon-shield"><i class="fa-solid fa-shield-heart"></i></div>
+      <h4>Good health starts with awareness</h4>
+      <p>Stay informed, stay safe, stay healthy.</p>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search diseases, symptoms, vaccines…" aria-label="Search">
+      </div>
+
+      <div class="topbar-actions">
+        <div class="location-chip">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Bhubaneswar, Odisha</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+
+        <button class="icon-btn" id="notifBell" aria-label="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="badge-dot">3</span>
+        </button>
+
+        <button class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Toggle dark mode">
+          <span class="knob">
+            <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
+            <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
+          </span>
+        </button>
+
+        <div class="avatar" role="img" aria-label="User profile: US">US</div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main class="page" id="mainContent">
+
+      <div class="page-header da-page-header">
+        <div>
+          <h2><i class="fa-solid fa-shield-heart" aria-hidden="true" style="color:var(--brand-teal); margin-right:8px;"></i>Disease Awareness</h2>
+          <p>Learn about common health conditions, symptoms, prevention, and warning signs.</p>
+        </div>
+      </div>
+
+      <!-- ============ SEARCH ============ -->
+      <div class="da-search-bar">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="text" id="daSearchInput" placeholder="Search diseases, symptoms, or conditions…" aria-label="Search diseases, symptoms, or conditions">
+        <button type="button" class="da-search-clear" id="daSearchClear" aria-label="Clear search" hidden><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- ============ FEATURED HEALTH TOPIC ============ -->
+      <section class="da-featured reveal" aria-labelledby="daFeaturedTitle">
+        <span class="da-featured-eyebrow"><i class="fa-solid fa-star" aria-hidden="true"></i> Featured Health Topic</span>
+
+        <div class="da-featured-grid">
+          <div class="da-featured-main">
+            <h3 id="daFeaturedTitle">Dengue</h3>
+            <p id="daFeaturedDesc">Dengue is a mosquito-borne viral infection that causes flu-like illness and, in severe cases, can lead to serious complications.</p>
+            <button type="button" class="da-featured-cta" id="daFeaturedLearnMore">Learn More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          </div>
+
+          <div class="da-featured-col">
+            <h4>Common Symptoms</h4>
+            <ul class="da-featured-list da-symptom-list" id="daFeaturedSymptoms"></ul>
+          </div>
+
+          <div class="da-featured-col">
+            <h4>Prevention</h4>
+            <ul class="da-featured-list da-prevention-list" id="daFeaturedPrevention"></ul>
+          </div>
+
+          <div class="da-featured-col da-warning-col">
+            <h4>Warning Signs</h4>
+            <ul class="da-featured-list da-warning-col-list" id="daFeaturedWarning"></ul>
+          </div>
+
+          
+        </div>
+      </section>
+
+      <!-- ============ CATEGORY FILTERS ============ -->
+      <div class="da-filter-bar" id="daFilterBar" role="group" aria-label="Filter diseases by category"><!-- populated by disease-awareness.js --></div>
+
+      <!-- ============ DISEASE LIBRARY ============ -->
+      <div class="da-library-head">
+        <h3>Disease Library</h3>
+        <select class="da-sort-select" id="daSortSelect" aria-label="Sort disease library">
+          <option value="az">Sort by: A - Z</option>
+          <option value="za">Sort by: Z - A</option>
+        </select>
+      </div>
+
+      <div class="da-grid" id="daGrid" aria-live="polite"><!-- populated by disease-awareness.js --></div>
+
+      <!-- EMPTY STATE when search/filter matches nothing -->
+      <div class="da-empty" id="daEmpty" hidden>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <h4>No diseases found</h4>
+        <p>Try another disease, symptom, or category.</p>
+      </div>
+
+      <!-- ============ KNOW THE WARNING SIGNS ============ -->
+      <section class="da-warning-section reveal">
+        <div class="da-warning-lead">
+          <div class="da-warning-badge"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+          <div>
+            <h3>Know the Warning Signs</h3>
+            <p>Recognizing concerning symptoms early can help you seek appropriate medical care sooner.</p>
+          </div>
+        </div>
+        <div class="da-warning-signs">
+          <div class="da-warning-item">
+            <span class="da-warning-item-icon" style="color:var(--danger);"><i class="fa-solid fa-temperature-high" aria-hidden="true"></i></span>
+            <span>Persistent high fever</span>
+          </div>
+          <div class="da-warning-item">
+            <span class="da-warning-item-icon" style="color:#ec4899;"><i class="fa-solid fa-lungs" aria-hidden="true"></i></span>
+            <span>Difficulty breathing</span>
+          </div>
+          <div class="da-warning-item">
+            <span class="da-warning-item-icon" style="color:var(--info);"><i class="fa-solid fa-droplet" aria-hidden="true"></i></span>
+            <span>Severe dehydration</span>
+          </div>
+          <div class="da-warning-item">
+            <span class="da-warning-item-icon" style="color:#ec4899;"><i class="fa-solid fa-brain" aria-hidden="true"></i></span>
+            <span>Confusion or loss of consciousness</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ MEDICAL DISCLAIMER ============ -->
+      <p class="da-disclaimer">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        This information is for educational purposes only and does not replace professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare professional for medical concerns.
+      </p>
+
+    </main>
+
+    <!-- ============ LEARN MORE MODAL ============ -->
+    <div class="da-modal-overlay" id="daModalOverlay" hidden>
+      <div class="da-modal" id="daModal" role="dialog" aria-modal="true" aria-labelledby="daModalTitle">
+        <div class="da-modal-head">
+          <span class="da-modal-icon" id="daModalIcon" aria-hidden="true"></span>
+          <div class="da-modal-title-wrap">
+            <h3 id="daModalTitle"></h3>
+            <span class="da-card-category" id="daModalCategory"></span>
+          </div>
+          <button type="button" class="da-modal-close" id="daModalClose" aria-label="Close">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="da-modal-body">
+          <div class="da-modal-section">
+            <h4><i class="fa-solid fa-notes-medical" aria-hidden="true"></i> Overview</h4>
+            <p id="daModalOverview"></p>
+          </div>
+          <div class="da-modal-section">
+            <h4><i class="fa-solid fa-stethoscope" aria-hidden="true"></i> Common Symptoms</h4>
+            <ul id="daModalSymptoms"></ul>
+          </div>
+          <div class="da-modal-section da-modal-warning">
+            <h4><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Warning Signs</h4>
+            <ul id="daModalWarning" class="da-modal-warning"></ul>
+          </div>
+          <div class="da-modal-section">
+            <h4><i class="fa-solid fa-circle-nodes" aria-hidden="true"></i> How It Spreads / Risk Factors</h4>
+            <p id="daModalSpreads"></p>
+          </div>
+          <div class="da-modal-section">
+            <h4><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> Prevention</h4>
+            <ul id="daModalPrevention"></ul>
+          </div>
+          <div class="da-modal-section">
+            <h4><i class="fa-solid fa-hospital" aria-hidden="true"></i> When to Seek Medical Help</h4>
+            <p id="daModalSeekHelp"></p>
+          </div>
+          <p class="da-modal-disclaimer">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            Educational information only — this does not replace professional medical advice, diagnosis, or treatment.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      © 2026 HealthBridge AI — Smart VIT Hackathon 2026 &nbsp;|&nbsp; An initiative for public health awareness
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+<script src="disease-awareness.js"></script>
+</body>
+</html>

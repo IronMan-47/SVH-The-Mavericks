@@ -10,6 +10,130 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="style.css">
+<style>
+  /* =========================================================
+     Chat Assistant — compact layout overrides.
+     Scoped entirely to this page (this <style> block only
+     loads on chat.html), so it cannot affect any other page.
+     Does not modify style.css or script.js. Reuses the
+     existing .chat-layout / .chat-panel / .chat-side / panel /
+     card / disclaimer classes and CSS custom properties already
+     defined in style.css — only adjusts sizing and overflow
+     behavior so Suggested Questions sits beside the chat and
+     the whole workspace is compact instead of stretching the
+     page height.
+     ========================================================= */
+
+  /* Two-column desktop layout: chat (larger) | suggested questions (narrower) */
+  #mainContent.chat-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr);
+    align-items: start;
+    gap: 20px;
+    height: auto;
+    min-height: 0;
+  }
+
+  /* Compact, self-contained chat card: header / scrolling messages / input / disclaimer */
+  #mainContent .chat-panel {
+    display: flex;
+    flex-direction: column;
+    height: 620px;
+    max-height: calc(100vh - 200px);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #mainContent .chat-head {
+    flex-shrink: 0;
+  }
+
+  /* Only the message area scrolls internally */
+  #mainContent .chat-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  /* Long AI responses wrap safely and never overflow the card */
+  #mainContent .chat-messages .msg-row {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #mainContent .chat-messages .msg-bubble {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  #mainContent .chat-input-row,
+  #mainContent .chat-panel > .disclaimer {
+    flex-shrink: 0;
+  }
+
+  /* Suggested Questions column matches the chat card's compact height */
+  #mainContent .chat-side {
+    display: flex;
+    flex-direction: column;
+    height: 620px;
+    max-height: calc(100vh - 200px);
+    min-height: 0;
+  }
+  #mainContent .chat-side .panel.card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #mainContent .chat-side .panel-head {
+    flex-shrink: 0;
+  }
+  #mainContent .chat-side .suggested-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  #mainContent .chat-side .empty-state {
+    flex-shrink: 0;
+  }
+
+  /* Tablet: narrower right column, no horizontal overflow */
+  @media (max-width: 1080px) {
+    #mainContent.chat-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+    }
+  }
+
+  /* Below this width, stack: Chat Assistant first, Suggested Questions second */
+  @media (max-width: 860px) {
+    #mainContent.chat-layout {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+    #mainContent .chat-panel {
+      height: 560px;
+      max-height: 70vh;
+    }
+    #mainContent .chat-side {
+      height: 420px;
+      max-height: 55vh;
+    }
+  }
+
+  @media (max-width: 640px) {
+    #mainContent .chat-panel {
+      height: 520px;
+      max-height: 65vh;
+    }
+    #mainContent .chat-side {
+      height: 360px;
+      max-height: 45vh;
+    }
+  }
+</style>
 </head>
 <body class="is-loading">
 
@@ -32,14 +156,13 @@
     <nav class="nav-group">
       <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i> Dashboard</a>
       <a href="chat.html" class="nav-link active" aria-current="page"><i class="fa-solid fa-comment-medical"></i> Chat Assistant</a>
-      <a href="#" class="nav-link disabled" data-coming-soon="Symptom Checker" aria-disabled="true"><i class="fa-solid fa-stethoscope"></i> Symptom Checker <span class="soon-badge">Soon</span></a>
-      <a href="#" class="nav-link disabled" data-coming-soon="Disease Awareness" aria-disabled="true"><i class="fa-solid fa-book-medical"></i> Disease Awareness <span class="soon-badge">Soon</span></a>
-      <a href="#" class="nav-link disabled" data-coming-soon="Vaccination" aria-disabled="true"><i class="fa-solid fa-syringe"></i> Vaccination <span class="soon-badge">Soon</span></a>
-      <a href="#" class="nav-link disabled" data-coming-soon="Health Alerts" aria-disabled="true"><i class="fa-solid fa-bell"></i> Health Alerts <span class="soon-badge">Soon</span></a>
-      <a href="#" class="nav-link disabled" data-coming-soon="Nearby Centers" aria-disabled="true"><i class="fa-solid fa-location-dot"></i> Nearby Centers <span class="soon-badge">Soon</span></a>
-      <a href="#" class="nav-link disabled" data-coming-soon="Daily Health Tips" aria-disabled="true"><i class="fa-solid fa-lightbulb"></i> Daily Health Tips <span class="soon-badge">Soon</span></a>
-      <a href="#" class="nav-link disabled" data-coming-soon="Emergency Help" aria-disabled="true"><i class="fa-solid fa-phone-volume"></i> Emergency Help <span class="soon-badge">Soon</span></a>
-      <a href="#" class="nav-link disabled" data-coming-soon="Profile" aria-disabled="true"><i class="fa-solid fa-user"></i> Profile <span class="soon-badge">Soon</span></a>
+      <a href="symptom-checker.html" class="nav-link"><i class="fa-solid fa-stethoscope"></i> Symptom Checker</a>
+      <a href="disease-awareness.html" class="nav-link"><i class="fa-solid fa-book-medical"></i> Disease Awareness</a>
+      <a href="vaccination-tracker.html" class="nav-link"><i class="fa-solid fa-syringe"></i> Vaccination Tracker</a>
+      <a href="health-alerts.html" class="nav-link"><i class="fa-solid fa-bell"></i> Health Alerts</a>
+      <a href="daily-health-tips.html" class="nav-link"><i class="fa-solid fa-lightbulb"></i> Daily Health Tips</a>
+      <a href="emergency-help.html" class="nav-link"><i class="fa-solid fa-phone-volume"></i> Emergency Help</a>
+      <a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a>
       <a href="#" class="nav-link disabled" data-coming-soon="Settings" aria-disabled="true"><i class="fa-solid fa-gear"></i> Settings <span class="soon-badge">Soon</span></a>
     </nav>
 
@@ -136,53 +259,6 @@
 
       <!-- RIGHT SIDE -->
       <aside class="chat-side">
-
-        <div class="panel card tip-of-day">
-          <div class="panel-head">
-            <h3><i class="fa-solid fa-lightbulb"></i> Health Tip of the Day</h3>
-          </div>
-          <p style="font-size:13px; color:var(--text-secondary); line-height:1.6;">
-            Drink plenty of water, eat fresh fruits, and get enough sleep to boost your immunity.
-          </p>
-        </div>
-
-        <div class="panel card">
-          <div class="panel-head"><h3>Quick Actions</h3></div>
-          <div class="qa-grid skeleton-block" aria-hidden="true" role="status" aria-label="Loading quick actions">
-            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
-            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
-            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
-            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
-            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
-            <div class="skel-quick-item"><div class="skel skel-circle"></div><div class="skel skel-line"></div></div>
-          </div>
-          <div class="qa-grid real-content" hidden>
-            <button class="qa-item" data-question="What are common symptoms I should watch for?">
-              <i class="fa-solid fa-stethoscope"></i>
-              <span>Symptom Checker</span>
-            </button>
-            <button class="qa-item" data-question="Tell me about vaccine schedules">
-              <i class="fa-solid fa-syringe"></i>
-              <span>Vaccination Schedule</span>
-            </button>
-            <button class="qa-item" data-question="Tell me about disease awareness">
-              <i class="fa-solid fa-book-medical"></i>
-              <span>Disease Awareness</span>
-            </button>
-            <button class="qa-item" data-question="Find nearby health centers">
-              <i class="fa-solid fa-location-dot"></i>
-              <span>Nearby Centers</span>
-            </button>
-            <button class="qa-item" data-question="What are today's active health alerts?">
-              <i class="fa-solid fa-bell"></i>
-              <span>Health Alerts</span>
-            </button>
-            <button class="qa-item" data-question="I need emergency help">
-              <i class="fa-solid fa-phone-volume"></i>
-              <span>Emergency Help</span>
-            </button>
-          </div>
-        </div>
 
         <div class="panel card">
           <div class="panel-head"><h3>Suggested Questions</h3></div>
