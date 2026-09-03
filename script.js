@@ -99,9 +99,10 @@
       function step(now) {
         const progress = Math.min((now - start) / duration, 1);
         const eased = 1 - Math.pow(1 - progress, 3);
-        el.textContent = Math.round(eased * target);
+        const suffix = el.dataset.suffix || '';
+        el.textContent = Math.round(eased * target) + suffix;
         if (progress < 1) requestAnimationFrame(step);
-        else el.textContent = target;
+        else el.textContent = target + suffix;
       }
       requestAnimationFrame(step);
     });
@@ -969,13 +970,23 @@
     function computeCauses() {
       const found = [];
       for (const entry of CAUSE_LIBRARY) {
-        if (entry.match.some(sym => state.symptoms.includes(sym))) found.push(entry);
-        if (found.length >= 3) break;
+        let matchCount = 0;
+        entry.match.forEach(sym => {
+          if (state.symptoms.includes(sym)) matchCount++;
+        });
+        if (matchCount > 0) {
+          // simple normalized matching: matchCount / max of entry length or user symptoms
+          let score = Math.round((matchCount / Math.max(entry.match.length, state.symptoms.length)) * 100);
+          if (score > 98) score = 98; // keep it below 100 to avoid looking diagnostic
+          found.push({ ...entry, score });
+        }
       }
-      if (found.length === 0) {
-        found.push({ name: 'Non-specific symptoms', why: 'Your description doesn\u2019t closely match a common pattern in our reference list \u2014 a healthcare professional can assess this more accurately.' });
+      found.sort((a, b) => b.score - a.score);
+      const topFound = found.slice(0, 3);
+      if (topFound.length === 0) {
+        topFound.push({ name: 'Non-specific symptoms', why: 'Your description doesn\u2019t closely match a common pattern in our reference list \u2014 a healthcare professional can assess this more accurately.', score: 0 });
       }
-      return found;
+      return topFound;
     }
 
     function computeTier() {
@@ -1000,15 +1011,32 @@
           : 'Based on the information provided, your symptoms may have several possible causes. This is general guidance, not a diagnosis.';
       }
       if (causeGrid) {
-        causeGrid.innerHTML = computeCauses().map(c => `
-          <div class="sc-cause-card">
-            <div class="sc-cause-card-head">
-              <h4>${escapeHtml(c.name)}</h4>
-              <span class="sc-cause-likelihood">Possible</span>
+        causeGrid.innerHTML = computeCauses().map(c => {
+          const scoreHtml = c.score > 0 ? `
+            <div style="margin-bottom: 12px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:12.5px; font-weight:600; color:var(--text-primary);">
+                <span>Symptom Match</span>
+                <span>${c.score}%</span>
+              </div>
+              <div style="height:6px; background:var(--border); border-radius:3px; overflow:hidden;">
+                <div style="height:100%; width:${c.score}%; background:linear-gradient(90deg, var(--brand-teal-light), var(--brand-teal)); transition: width 1s ease-out; border-radius:3px;"></div>
+              </div>
             </div>
+          ` : '';
+          const matchString = c.match ? c.match.join(' &bull; ') : '';
+          const symptomsTextHtml = matchString ? `<p style="font-size:11.5px; margin-bottom:8px; font-weight:600; color:var(--text-primary);">${escapeHtml(matchString)}</p>` : '';
+          
+          return `
+          <div class="sc-cause-card">
+            <div class="sc-cause-card-head" style="margin-bottom:12px;">
+              <h4 style="font-size:15px; color:var(--brand-teal-dark);">${escapeHtml(c.name)}</h4>
+            </div>
+            ${scoreHtml}
+            ${symptomsTextHtml}
             <p>${escapeHtml(c.why)}</p>
           </div>
-        `).join('');
+          `;
+        }).join('');
       }
       if (nextStepEl) {
         const tier = computeTier();
@@ -1169,7 +1197,9 @@
     const note = document.getElementById('pfCompletenessNote');
     if (!ring || !pctLabel) return; // not on this page
 
-    const profileState = {
+    let savedProfile = null;
+    try { savedProfile = JSON.parse(localStorage.getItem('hb_profileState')); } catch(e) {}
+    const profileState = savedProfile || {
       fullName: null,
       email: null,
       phone: null,
@@ -1365,6 +1395,7 @@
 
       renderProfileFields();
       renderCompleteness();
+      try { localStorage.setItem('hb_profileState', JSON.stringify(profileState)); } catch(e) {}
       exitEditMode();
       showToast('Profile updated successfully', 'fa-circle-check');
     }
@@ -1388,6 +1419,25 @@
   }
 
   /* ---------------------------------------------------
+     DASHBOARD PROFILE CARD
+  --------------------------------------------------- */
+  function initDashboardProfileCard() {
+    const dashPct = document.getElementById('dashProfilePct');
+    if (!dashPct) return;
+    let savedProfile = null;
+    try { savedProfile = JSON.parse(localStorage.getItem('hb_profileState')); } catch(e) {}
+    const state = savedProfile || {};
+    const fields = ['fullName', 'email', 'phone', 'location', 'bloodGroup', 'dob', 'height', 'weight', 'conditions', 'allergies'];
+    let filled = 0;
+    fields.forEach(key => {
+      if (state[key] !== undefined && state[key] !== null && String(state[key]).trim() !== '') filled++;
+    });
+    if (Array.isArray(state.emergencyContacts) && state.emergencyContacts.length > 0) filled++;
+    const pct = Math.round((filled / (fields.length + 1)) * 100);
+    dashPct.dataset.target = pct;
+  }
+
+  /* ---------------------------------------------------
      INIT
   --------------------------------------------------- */
   document.addEventListener('DOMContentLoaded', () => {
@@ -1402,6 +1452,7 @@
     initSymptomChecker();
     initEmergencyHelp();
     initProfile();
+    initDashboardProfileCard();
 
     // Simulated fetch delay before swapping skeletons for real content
     setTimeout(revealContent, 650 + Math.random() * 250);
